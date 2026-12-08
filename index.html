@@ -34,7 +34,8 @@ img{max-width:100%;display:block}
 :focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:4px}
 ::selection{background:var(--accent);color:var(--on-accent)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#smoke{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+#smoke{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
 .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
 section{padding:clamp(64px,9vw,112px) 0}
 .eyebrow{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2)}
@@ -448,7 +449,7 @@ else {
 const NAV = $$('.nav a').map(a => ({ a, sec: document.getElementById(a.getAttribute('href').slice(1)) })); let navOn = null, navT = 0;
 addEventListener('scroll', () => { if (navT) return; navT = setTimeout(() => { navT = 0; let on = null; NAV.forEach(n => { if (n.sec.getBoundingClientRect().top <= innerHeight * .4) on = n; }); if (on !== navOn) { navOn = on; NAV.forEach(n => n.a.classList.toggle('on', n === on)); } }, 120); }, { passive: true });
 
-/* ---------- cursor smoke: real fluid smoke in violet, light, and only while the mouse moves ---------- */
+/* ---------- cursor smoke: real fluid smoke in violet, light, only while the mouse moves; it sits behind cards and pictures ---------- */
 let VW = innerWidth, VH = innerHeight, DPR = 1;
 function createFluid(canvas) {
   const opts = { alpha: true, premultipliedAlpha: true, depth: false, stencil: false, antialias: false };
@@ -504,7 +505,7 @@ function createFluid(canvas) {
       void main(){ float L=texture2D(uPressure,vL).x, R=texture2D(uPressure,vR).x, T=texture2D(uPressure,vT).x, B=texture2D(uPressure,vB).x;
         gl_FragColor = vec4(texture2D(uVelocity,vUv).xy - vec2(R-L,T-B),0.,1.); }`,
     display: H + `uniform sampler2D uDye; uniform vec3 uCol;
-      void main(){ float d = texture2D(uDye,vUv).r; float a = (1. - exp(-d*1.3))*.58; gl_FragColor = vec4(uCol*a, a); }`
+      void main(){ float d = texture2D(uDye,vUv).r; float a = (1. - exp(-d*1.3))*.5; gl_FragColor = vec4(uCol*a, a); }`
   };
   function shader(type, src) {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -605,7 +606,7 @@ function createFluid(canvas) {
     if (lx < 0 || now - lt > 250) { lx = x; ly = y; lt = now; return; }
     const dx = x - lx, dy = y - ly, dist = Math.hypot(dx, dy); if (dist < 2) return;
     const n = Math.min(6, Math.ceil(dist / 24)), sp = Math.min(1, Math.max(.15, dist / 70));
-    for (let i = 1; i <= n; i++) { const k = i / n; fluid.splat((lx + dx * k) / VW, 1 - (ly + dy * k) / VH, dx / VW * 4200 / n, -dy / VH * 4200 / n, (.07 + sp * .26) / n, .00035 + sp * .0008); }
+    for (let i = 1; i <= n; i++) { const k = i / n; fluid.splat((lx + dx * k) / VW, 1 - (ly + dy * k) / VH, dx / VW * 4200 / n, -dy / VH * 4200 / n, (.06 + sp * .22) / n, .00035 + sp * .0008); }
     lx = x; ly = y; lt = now;
     if (!running) { running = true; last = now; requestAnimationFrame(tick); }
   }, { passive: true });
